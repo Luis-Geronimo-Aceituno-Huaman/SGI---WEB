@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Mis servicios{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Mis servicios</h1>{% if t %}<div class="sub">{{ t.nombre_completo }} · {{ t.cargo }}</div>{% endif %}</div>
+  <div class="acciones"><a class="btn" href="{% url 'incidencias:nueva' %}">+ Reportar incidencia</a></div></div>
+{% if sin_ficha %}<div class="card vacio">Su usuario aún no está vinculado a una ficha de personal. Pida a Recursos Humanos que lo vincule.</div>{% else %}
+<div class="card"><h2>Próximos servicios</h2>{% for s in proximos %}<div class="alerta-fila"><div><b>{{ s.fecha|date:"l d/m" }}</b> · {{ s.hora_inicio|time:"H:i" }}–{{ s.hora_fin|time:"H:i" }}<br>
+  {{ s.cliente }} · {{ s.lugar }} · {{ s.get_tipo_display }}</div><div style="margin-left:auto">{% insignia s.estado s.get_estado_display %}</div></div>
+{% empty %}<div class="vacio">No tiene servicios programados.</div>{% endfor %}</div>
+<div class="card"><h2>Servicios anteriores</h2>{% for s in pasados %}<div class="alerta-fila"><div>{{ s.fecha|date:"d/m/Y" }} · {{ s.cliente }} · {{ s.lugar }}</div><div style="margin-left:auto">{% insignia s.estado s.get_estado_display %}</div></div>
+{% empty %}<div class="vacio">Sin registros.</div>{% endfor %}</div>{% endif %}
+{% endblock %}

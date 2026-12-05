@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="cab"><h1>{{ titulo }}</h1></div>
+<div class="card" style="max-width:860px">
+  {% if aviso %}<div class="aviso">{{ aviso }}</div>{% endif %}
+  {% if form.non_field_errors %}<div class="errores">{{ form.non_field_errors }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="form-grid">
+      {% for campo in form %}{% include "_campo.html" with ancho=campo.field.widget.attrs.rows %}{% endfor %}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" type="submit">Guardar</button>{% if volver %}<a class="btn sec" href="{{ volver }}">Cancelar</a>{% endif %}</div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% load static sgi %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}SGI{% endblock %} · INTEGRAL SERVICES</title>
+<link rel="stylesheet" href="{% static 'css/sgi.css' %}"><script src="{% static 'js/sgi.js' %}" defer></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3864'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ESGI%3C/text%3E%3C/svg%3E">
+</head><body>
+<header class="top">
+  <button class="menu-btn" aria-label="Abrir menú">☰</button>
+  <a class="marca" href="/">SGI<small>INTEGRAL SERVICES by G&amp;R</small></a>
+  <div class="der">
+    <a class="campana" href="{% url 'core:notificaciones' %}" title="Notificaciones">🔔{% if notificaciones_pendientes %}<b>{{ notificaciones_pendientes }}</b>{% endif %}</a>
+    <span class="nombre">{{ request.user|nombre }} · {{ rol_usuario }}</span>
+    <form method="post" action="{% url 'seguridad:logout' %}" style="margin:0">{% csrf_token %}<button class="btn mini sec" type="submit">Salir</button></form>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side">
+    {% for m in menu %}<a href="{{ m.url }}" class="{% if m.activo %}on{% endif %}"><span class="ico">{{ m.icono }}</span>{{ m.nombre }}</a>{% endfor %}
+    <a href="{% url 'core:alertas' %}"><span class="ico">⚠</span>Alertas</a>
+    <a href="{% url 'seguridad:cambiar_clave' %}"><span class="ico">🔑</span>Cambiar contraseña</a>
+    <div class="pie">Plataforma Integrada de Gestión · SGI-01<br>Datos protegidos según la Ley N.º 29733</div>
+  </nav>
+  <main>
+    {% if messages %}<ul class="mensajes">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+</body></html>

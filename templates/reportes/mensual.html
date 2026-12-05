@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Reporte mensual{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Reporte mensual · {{ titulo_mes }}</h1><div class="sub">Generado automáticamente desde los registros · {{ r.inicio|date:"d/m/Y" }} a {{ r.fin|date:"d/m/Y" }}</div></div>
+  <div class="acciones"><form method="get" style="display:flex;gap:6px"><input class="in" type="month" name="mes" value="{{ valor_mes }}"><button class="btn sec">Ver</button></form>
+  <a class="btn" href="{% url 'reportes:exportar' 'xlsx' %}?mes={{ valor_mes }}">Excel</a><a class="btn sec" href="{% url 'reportes:exportar' 'csv' %}?mes={{ valor_mes }}">CSV</a></div></div>
+<h2>Reporte operativo</h2>
+<div class="grid g4">
+  <div class="card kpi"><div class="n">{{ r.operativo.servicios }}</div><div class="t">Servicios programados</div><div class="m">{{ r.operativo.completados }} completados · {{ r.operativo.cancelados }} cancelados</div></div>
+  <div class="card kpi"><div class="n">{{ r.operativo.supervisiones }}</div><div class="t">Supervisiones</div><div class="m">{{ r.operativo.pct_conformes|pct }} conformes</div></div>
+  <div class="card kpi"><div class="n">{{ r.operativo.incidencias_registradas }}</div><div class="t">Incidencias registradas</div><div class="m">{{ r.operativo.incidencias_abiertas }} siguen abiertas</div></div>
+  <div class="card kpi {% if r.operativo.cierre.pct_meta is not None %}{% if r.operativo.cierre.pct_meta >= 80 %}ok{% else %}mal{% endif %}{% endif %}"><div class="n">{{ r.operativo.cierre.pct_meta|pct }}</div><div class="t">Cerradas en ≤ {{ r.meta_cierre }} h</div><div class="m">{{ r.operativo.cierre.cerradas }} cerradas · promedio {{ r.operativo.cierre.promedio_horas|horas }}</div></div>
+</div>
+<div class="grid g3">
+  <div class="card"><h3>Servicios por estado</h3><table>{% for n, v in r.operativo.por_estado %}<tr><td>{{ n }}</td><td class="num">{{ v }}</td></tr>{% empty %}<tr><td class="vacio">Sin datos</td></tr>{% endfor %}</table></div>
+  <div class="card"><h3>Servicios por tipo</h3><table>{% for n, v in r.operativo.por_tipo %}<tr><td>{{ n }}</td><td class="num">{{ v }}</td></tr>{% empty %}<tr><td class="vacio">Sin datos</td></tr>{% endfor %}</table></div>
+  <div class="card"><h3>Incidencias por tipo</h3><table>{% for n, v in r.operativo.inc_por_tipo %}<tr><td>{{ n }}</td><td class="num">{{ v }}</td></tr>{% empty %}<tr><td class="vacio">Sin datos</td></tr>{% endfor %}</table></div>
+</div>
+<h2>Reporte comercial</h2>
+<div class="grid g3">
+  <div class="card kpi"><div class="n">{{ r.comercial.clientes_activos }}</div><div class="t">Clientes activos</div></div>
+  <div class="card kpi"><div class="n">{{ r.comercial.contratos_vigentes }}</div><div class="t">Contratos vigentes en el mes</div></div>
+  <div class="card kpi"><div class="n" style="font-size:1.35rem">{{ r.comercial.facturacion_mensual|soles }}</div><div class="t">Facturación mensual de contratos vigentes</div></div>
+</div>
+<div class="card"><h3>Resultados por cliente</h3><div class="tabla"><table><tr><th>Cliente</th><th class="num">Servicios</th><th class="num">Completados</th><th class="num">Incidencias</th><th class="num">Cierre en meta</th><th class="num">Facturación mensual</th></tr>
+{% for x in r.comercial.por_cliente %}<tr><td>{{ x.cliente }}</td><td class="num">{{ x.servicios }}</td><td class="num">{{ x.completados }}</td><td class="num">{{ x.incidencias }}</td><td class="num">{{ x.pct_meta|pct }}</td><td class="num">{{ x.facturacion|soles }}</td></tr>
+{% empty %}<tr><td colspan="6" class="vacio">Sin datos en el mes.</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h3>Contratos que vencen en los próximos 30 días</h3><table>{% for k in r.comercial.por_vencer %}<tr><td>{{ k.codigo }}</td><td>{{ k.cliente }}</td><td>{{ k.fecha_fin|date:"d/m/Y" }}</td><td class="num">{{ k.dias_para_vencer }} días</td></tr>
+{% empty %}<tr><td class="vacio">Ninguno.</td></tr>{% endfor %}</table></div>
+{% endblock %}

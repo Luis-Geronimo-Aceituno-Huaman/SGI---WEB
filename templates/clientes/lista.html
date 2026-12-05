@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Clientes</h1><div class="sub">Ficha única de cada cliente con sus contactos, contratos y servicios</div></div>
+  <div class="acciones">{% if puede_editar %}<a class="btn" href="{% url 'clientes:nuevo' %}">+ Nuevo cliente</a>{% endif %}</div></div>
+<form class="filtros card" method="get">
+  <div><label>Buscar</label><input class="in" name="q" value="{{ q }}" placeholder="Razón social, RUC o distrito"></div>
+  <div><label>Estado</label><select class="in" name="estado"><option value="">Todos</option><option value="activo" {% if estado == 'activo' %}selected{% endif %}>Activos</option><option value="inactivo" {% if estado == 'inactivo' %}selected{% endif %}>Inactivos</option></select></div>
+  <div><button class="btn sec">Filtrar</button></div>
+</form>
+<div class="card"><div class="tabla"><table>
+<tr><th>Razón social</th><th>RUC</th><th class="ocultar-movil">Distrito</th><th class="ocultar-movil">Teléfono</th><th class="num">Contratos</th><th class="num">Servicios</th><th>Estado</th></tr>
+{% for c in pagina %}<tr><td><a href="{% url 'clientes:detalle' c.pk %}">{{ c.razon_social }}</a></td><td>{{ c.ruc }}</td><td class="ocultar-movil">{{ c.distrito }}</td>
+<td class="ocultar-movil">{{ c.telefono }}</td><td class="num">{{ c.n_contratos }}</td><td class="num">{{ c.n_servicios }}</td><td>{% insignia c.estado c.get_estado_display %}</td></tr>
+{% empty %}<tr><td colspan="7" class="vacio">No hay clientes que coincidan con la búsqueda.</td></tr>{% endfor %}
+</table></div>{% include "_paginacion.html" %}</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Usuarios y roles</h1><div class="sub">Cada usuario tiene un rol; el rol define qué módulos ve (mínimo privilegio)</div></div>
+  <div class="acciones"><a class="btn" href="{% url 'seguridad:usuario_nuevo' %}">+ Nuevo usuario</a></div></div>
+<form class="filtros card" method="get"><div><label>Buscar</label><input class="in" name="q" value="{{ q }}"></div><div><button class="btn sec">Filtrar</button></div></form>
+<div class="card"><div class="tabla"><table><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th class="ocultar-movil">Último ingreso</th><th>Estado</th><th></th></tr>
+{% for f in filas %}<tr><td><a href="{% url 'seguridad:usuario_editar' f.u.pk %}">{{ f.u.username }}</a></td><td>{{ f.u.get_full_name }}</td><td>{{ f.rol }}</td>
+<td class="ocultar-movil">{{ f.u.last_login|date:"d/m/Y H:i"|default:"—" }}</td>
+<td>{% if not f.u.is_active %}{% insignia "cancelado" "Inactivo" %}{% elif f.bloqueado %}{% insignia "alta" "Bloqueado" %}{% else %}{% insignia "activo" "Activo" %}{% endif %}</td>
+<td>{% if f.bloqueado %}<form method="post" action="{% url 'seguridad:usuario_desbloquear' f.u.pk %}">{% csrf_token %}<button class="btn mini sec">Desbloquear</button></form>{% endif %}</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Matriz de accesos por rol</h2><div class="tabla"><table class="matriz"><tr><th>Módulo</th>{% for r in roles %}<th>{{ r }}</th>{% endfor %}</tr>
+{% for fila in matriz %}<tr><td>{{ fila.modulo }}</td>{% for c in fila.celdas %}<td>{{ c|default:"—" }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+<ul class="sub" style="font-size:.82rem">{% for r, d in descripciones.items %}<li><b>{{ r }}:</b> {{ d }}</li>{% endfor %}</ul></div>
+{% endblock %}

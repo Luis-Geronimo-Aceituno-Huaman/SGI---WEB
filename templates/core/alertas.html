@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Alertas{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Alertas vigentes</h1><div class="sub">Incidencias sin atención (24 h alerta, 40 h escalamiento) y vencimientos en los próximos 30 días</div></div></div>
+<div class="card">{% for a in alertas %}<div class="alerta-fila">{% insignia a.nivel a.etiqueta %}<a href="{{ a.enlace }}">{{ a.texto }}</a></div>
+{% empty %}<div class="vacio">Sin alertas pendientes.</div>{% endfor %}</div>
+{% endblock %}

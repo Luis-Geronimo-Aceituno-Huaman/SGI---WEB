@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Contratos{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Contratos</h1><div class="sub">El sistema avisa 30 días antes del vencimiento de cada contrato</div></div>
+  <div class="acciones">{% if puede_editar %}<a class="btn" href="{% url 'clientes:contrato_nuevo' %}">+ Nuevo contrato</a>{% endif %}</div></div>
+<form class="filtros card" method="get">
+  <div><label>Buscar</label><input class="in" name="q" value="{{ q }}" placeholder="Código o cliente"></div>
+  <div><label>Situación</label><select class="in" name="situacion"><option value="">Todas</option>
+    <option {% if situacion == 'Vigente' %}selected{% endif %}>Vigente</option><option {% if situacion == 'Por vencer' %}selected{% endif %}>Por vencer</option>
+    <option {% if situacion == 'Vencido' %}selected{% endif %}>Vencido</option><option {% if situacion == 'Resuelto' %}selected{% endif %}>Resuelto</option></select></div>
+  <div><button class="btn sec">Filtrar</button></div></form>
+<div class="card"><div class="tabla"><table>
+<tr><th>Código</th><th>Cliente</th><th class="ocultar-movil">Objeto</th><th>Fin</th><th class="num">Días</th><th class="num ocultar-movil">Monto mensual</th><th>Situación</th></tr>
+{% for k in filas %}<tr><td>{% if puede_editar %}<a href="{% url 'clientes:contrato_editar' k.pk %}">{{ k.codigo }}</a>{% else %}{{ k.codigo }}{% endif %}</td>
+<td><a href="{% url 'clientes:detalle' k.cliente_id %}">{{ k.cliente }}</a></td><td class="ocultar-movil">{{ k.descripcion }}</td><td>{{ k.fecha_fin|date:"d/m/Y" }}</td>
+<td class="num">{{ k.dias_para_vencer }}</td><td class="num ocultar-movil">{{ k.monto_mensual|soles }}</td><td>{% insignia k.situacion %}</td></tr>
+{% empty %}<tr><td colspan="7" class="vacio">Sin contratos.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

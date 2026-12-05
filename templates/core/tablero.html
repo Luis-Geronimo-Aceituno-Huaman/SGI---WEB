@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load sgi %}
+{% block titulo %}Tablero{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Tablero de indicadores</h1><div class="sub">Semana del {{ ind.semana.0|date:"d/m" }} al {{ ind.semana.1|date:"d/m/Y" }} · datos en tiempo real</div></div>
+  <div class="acciones"><a class="btn sec" href="{% url 'reportes:mensual' %}">Reporte mensual</a>{% if puede_registrar %}<a class="btn" href="{% url 'incidencias:nueva' %}">+ Incidencia</a>{% endif %}</div></div>
+<div class="grid g4">
+  <div class="card kpi"><div class="n">{{ ind.servicios_semana }}</div><div class="t">Servicios programados esta semana</div><div class="m">{{ ind.servicios_hoy }} para hoy</div></div>
+  <div class="card kpi {% if ind.cierre.pct_meta is not None %}{% if ind.cierre.pct_meta >= 80 %}ok{% else %}mal{% endif %}{% endif %}">
+    <div class="n">{{ ind.cierre.pct_meta|pct }}</div><div class="t">Incidencias cerradas en ≤ {{ ind.meta_cierre }} h (últimos 30 días)</div><div class="m">Meta: 80 % · promedio {{ ind.cierre.promedio_horas|horas }}</div></div>
+  <div class="card kpi {% if ind.incidencias_en_alerta %}mal{% endif %}"><div class="n">{{ ind.incidencias_abiertas }}</div><div class="t">Incidencias abiertas</div><div class="m">{{ ind.incidencias_en_alerta }} con más de 24 h sin atención</div></div>
+  <div class="card kpi {% if ind.usuarios_activos >= 10 %}ok{% endif %}"><div class="n">{{ ind.usuarios_activos }}</div><div class="t">Usuarios activos (7 días)</div><div class="m">Meta del piloto: 10</div></div>
+</div>
+<div class="grid g2">
+  <div class="card"><h2>Incidencias registradas por semana</h2>
+    <div class="barras">{% for s in ind.incidencias_por_semana %}<div class="col"><span class="val">{{ s.valor }}</span><div class="bar" style="height:{{ s.alto }}%"></div><span class="et">{{ s.etiqueta }}</span></div>{% endfor %}</div>
+  </div>
+  <div class="card"><h2>Alertas {% if total_alertas %}<span class="b rojo">{{ total_alertas }}</span>{% endif %}</h2>
+    {% for a in alertas %}<div class="alerta-fila">{% insignia a.nivel a.etiqueta %}<a href="{{ a.enlace }}">{{ a.texto }}</a></div>
+    {% empty %}<div class="vacio">Sin alertas pendientes.</div>{% endfor %}
+    {% if total_alertas > 8 %}<p><a href="{% url 'core:alertas' %}">Ver las {{ total_alertas }} alertas</a></p>{% endif %}
+  </div>
+</div>
+<div class="grid g3">
+  <div class="card"><h2>Servicios de la semana por estado</h2>
+    <table>{% for nombre, n, clave in ind.servicios_por_estado %}<tr><td>{% insignia clave nombre %}</td><td class="num">{{ n }}</td></tr>{% endfor %}</table></div>
+  <div class="card kpi"><h2>Supervisión en campo</h2><div class="n">{{ ind.supervisiones_semana }}</div><div class="t">supervisiones esta semana</div><div class="m">{{ ind.pct_supervisiones_conformes|pct }} conformes</div></div>
+  <div class="card kpi"><h2>Cartera</h2><div class="n">{{ ind.clientes_activos }}</div><div class="t">clientes activos · {{ ind.trabajadores_activos }} trabajadores activos</div>
+    <div class="m">{{ ind.contratos_por_vencer }} contratos vencen en los próximos 30 días</div></div>
+</div>
+{% endblock %}

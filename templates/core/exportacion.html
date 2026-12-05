@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block titulo %}Exportación y respaldo{% endblock %}
+{% block contenido %}
+<div class="cab"><h1>Exportación y respaldo</h1></div>
+<div class="grid g2">
+  <div class="card"><h2>Exportación completa (CSV)</h2>
+    <p class="sub">Descarga todas las tablas de la empresa en formato abierto (CSV, compatible con Excel), con los documentos y fotos adjuntos. Permite usar los datos sin depender de la plataforma ni del equipo desarrollador.</p>
+    <a class="btn" href="{% url 'core:exportar_todo' %}">Descargar exportación (.zip)</a></div>
+  <div class="card"><h2>Respaldo de la base de datos</h2>
+    <p class="sub">Copia completa en JSON comprimido, restaurable con el comando <code>python manage.py restaurar_respaldo</code>. Los datos personales viajan cifrados: para restaurar se necesita la misma clave FIELD_ENCRYPTION_KEY.</p>
+    <a class="btn" href="{% url 'core:respaldo' %}">Descargar respaldo (.json.gz)</a></div>
+</div>
+<div class="aviso">Ambos archivos contienen datos personales protegidos por la Ley N.º 29733. Guárdelos en un lugar seguro y no los comparta. Cada descarga queda en el registro de auditoría.</div>
+{% endblock %}

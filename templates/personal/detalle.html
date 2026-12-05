@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}{{ t }}{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>{{ t.nombre_completo }}</h1><div class="sub">{{ t.codigo }} · {{ t.cargo }} · {% insignia t.estado t.get_estado_display %}</div></div>
+  <div class="acciones">{% if puede_editar %}<a class="btn sec" href="{% url 'personal:editar' t.pk %}">Editar</a>{% endif %}</div></div>
+<div class="grid g2">
+  <div class="card"><h2>Ficha laboral</h2><dl class="dl"><dt>Cargo</dt><dd>{{ t.cargo }}</dd><dt>Fecha de ingreso</dt><dd>{{ t.fecha_ingreso|date:"d/m/Y"|default:"—" }}</dd>
+    <dt>Usuario de la plataforma</dt><dd>{{ t.usuario.username|default:"—" }}</dd></dl></div>
+  <div class="card"><h2>Datos personales</h2>
+    {% if ve_datos %}<dl class="dl"><dt>DNI</dt><dd>{{ t.dni|default:"—" }}</dd><dt>Teléfono</dt><dd>{{ t.telefono|default:"—" }}</dd>
+      <dt>Dirección</dt><dd>{{ t.direccion|default:"—" }}</dd><dt>Fecha de nacimiento</dt><dd>{{ t.fecha_nacimiento|default:"—" }}</dd>
+      <dt>Contacto de emergencia</dt><dd>{{ t.contacto_emergencia|default:"—" }}</dd></dl>
+      <p class="sub" style="font-size:.78rem">Datos cifrados en la base de datos. Esta consulta quedó en el registro de auditoría.</p>
+    {% else %}<div class="vacio">Datos protegidos (Ley N.º 29733): solo Recursos Humanos y el Administrador pueden verlos.</div>{% endif %}
+  </div>
+</div>
+{% if ve_datos %}<div class="card"><h2>Documentos</h2><div class="tabla"><table>
+<tr><th>Tipo</th><th>Descripción</th><th>Emisión</th><th>Vencimiento</th><th>Situación</th><th>Archivo</th><th></th></tr>
+{% for d in documentos %}<tr><td>{{ d.get_tipo_display }}</td><td>{{ d.descripcion }}</td><td>{{ d.fecha_emision|date:"d/m/Y"|default:"—" }}</td><td>{{ d.fecha_vencimiento|date:"d/m/Y"|default:"—" }}</td>
+<td>{% insignia d.situacion %}</td><td>{% if d.tiene_archivo %}<a href="{% url 'personal:documento_archivo' d.pk %}" target="_blank">Ver</a>{% else %}—{% endif %}</td>
+<td>{% if puede_editar %}<form method="post" action="{% url 'personal:documento_eliminar' d.pk %}" data-confirmar="¿Eliminar este documento?">{% csrf_token %}<button class="btn mini sec">Quitar</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="vacio">Sin documentos.</td></tr>{% endfor %}</table></div>
+{% if puede_editar %}<form method="post" enctype="multipart/form-data" action="{% url 'personal:documento_agregar' t.pk %}" style="margin-top:12px">{% csrf_token %}
+  <div class="form-grid">{% for campo in doc_form %}{% include "_campo.html" %}{% endfor %}</div><button class="btn mini">Registrar documento</button></form>{% endif %}
+</div>{% endif %}
+<div class="card"><h2>Asignaciones recientes</h2><div class="tabla"><table><tr><th>Servicio</th><th>Cliente</th><th>Fecha</th><th>Horario</th><th>Función</th></tr>
+{% for a in asignaciones %}<tr><td><a href="{% url 'servicios:detalle' a.servicio_id %}">{{ a.servicio.codigo }}</a></td><td>{{ a.servicio.cliente }}</td><td>{{ a.servicio.fecha|date:"d/m/Y" }}</td>
+<td>{{ a.servicio.hora_inicio|time:"H:i" }}–{{ a.servicio.hora_fin|time:"H:i" }}</td><td>{{ a.funcion }}</td></tr>
+{% empty %}<tr><td colspan="5" class="vacio">Sin asignaciones.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

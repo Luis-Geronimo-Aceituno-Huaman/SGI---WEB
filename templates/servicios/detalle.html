@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}{{ s.codigo }}{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>{{ s.codigo }} · {{ s.cliente }}</h1><div class="sub">{{ s.get_tipo_display }} · {{ s.fecha|date:"l d/m/Y" }} · {{ s.hora_inicio|time:"H:i" }}–{{ s.hora_fin|time:"H:i" }} · {% insignia s.estado s.get_estado_display %}</div></div>
+  <div class="acciones">{% if puede_supervisar %}<a class="btn" href="{% url 'servicios:supervisar' s.pk %}">Registrar supervisión</a>{% endif %}
+  {% if puede_editar %}<a class="btn sec" href="{% url 'servicios:editar' s.pk %}">Editar</a>{% endif %}</div></div>
+<div class="grid g2">
+  <div class="card"><h2>Datos del servicio</h2><dl class="dl"><dt>Cliente</dt><dd><a href="{% url 'clientes:detalle' s.cliente_id %}">{{ s.cliente }}</a></dd>
+    <dt>Contrato</dt><dd>{{ s.contrato.codigo|default:"—" }}</dd><dt>Lugar</dt><dd>{{ s.lugar }}</dd><dt>Descripción</dt><dd>{{ s.descripcion|default:"—" }}</dd>
+    <dt>Supervisor</dt><dd>{{ s.supervisor|nombre:"—" }}</dd></dl>
+    {% if puede_editar %}<form method="post" action="{% url 'servicios:estado' s.pk %}" class="filtros" style="margin-top:12px">{% csrf_token %}
+      <div><label>Cambiar estado</label><select class="in" name="estado">{% for k, v in estados %}<option value="{{ k }}" {% if s.estado == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      <div style="flex:1"><label>Comentario</label><input class="in" name="comentario" maxlength="200"></div><div><button class="btn sec">Actualizar</button></div></form>{% endif %}
+  </div>
+  <div class="card"><h2>Personal asignado ({{ asignaciones|length }})</h2>
+    <table>{% for a in asignaciones %}<tr><td><a href="{% url 'personal:detalle' a.trabajador_id %}">{{ a.trabajador.nombre_completo }}</a><br><span class="sub">{{ a.trabajador.cargo }}{% if a.funcion %} · {{ a.funcion }}{% endif %}</span></td>
+    <td>{% if puede_editar %}<form method="post" action="{% url 'servicios:quitar_asignacion' a.pk %}" data-confirmar="¿Retirar a este trabajador del servicio?">{% csrf_token %}<button class="btn mini sec">Quitar</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td class="vacio">Sin personal asignado.</td></tr>{% endfor %}</table>
+    {% if puede_editar %}<form method="post" action="{% url 'servicios:asignar' s.pk %}" style="margin-top:10px">{% csrf_token %}
+      <div class="form-grid">{% for campo in asig_form %}{% include "_campo.html" %}{% endfor %}</div><button class="btn mini">Asignar</button>
+      <div class="ayuda sub" style="font-size:.78rem">El sistema impide asignar a un trabajador que ya tiene otro servicio en el mismo horario.</div></form>{% endif %}
+  </div>
+</div>
+<div class="card"><h2>Supervisiones</h2>
+{% for sp in supervisiones %}<div class="alerta-fila" style="flex-wrap:wrap">
+  <div style="flex:1;min-width:220px"><b>{{ sp.fecha|date:"d/m/Y H:i" }}</b> · {{ sp.supervisor|nombre }} · {% if sp.conforme %}{% insignia "completado" "Conforme" %}{% else %}{% insignia "alerta" "Con observaciones" %}{% endif %} · calificación {{ sp.calificacion }}/5<br>
+  <span class="sub">Asistencia {{ sp.asistencia_completa|yesno:"✔,✖" }} · EPP {{ sp.epp_correcto|yesno:"✔,✖" }} · Protocolo {{ sp.protocolo_cumplido|yesno:"✔,✖" }} · Insumos {{ sp.insumos_completos|yesno:"✔,✖" }}</span>
+  {% if sp.observacion %}<br>{{ sp.observacion }}{% endif %}</div>
+  {% if sp.tiene_archivo %}<a href="{% url 'servicios:foto' sp.pk %}" target="_blank"><img class="foto" src="{% url 'servicios:foto' sp.pk %}" alt="Foto de la supervisión" style="max-height:110px"></a>{% endif %}
+</div>{% empty %}<div class="vacio">Aún no se registra la supervisión de este servicio.</div>{% endfor %}</div>
+<div class="grid g2">
+  <div class="card"><h2>Historial de estados</h2><div class="linea">{% for h in historial %}<div class="ev">{{ h.fecha|date:"d/m/Y H:i" }} · {{ h.usuario.username|default:"sistema" }}: {% insignia h.estado_anterior %} → {% insignia h.estado_nuevo %}{% if h.comentario %}<br><span class="sub">{{ h.comentario }}</span>{% endif %}</div>
+  {% empty %}<div class="vacio">Sin cambios de estado.</div>{% endfor %}</div></div>
+  <div class="card"><h2>Incidencias del servicio</h2><table>{% for i in incidencias %}<tr><td><a href="{% url 'incidencias:detalle' i.pk %}">{{ i.codigo }}</a></td><td>{{ i.get_tipo_display }}</td><td>{% insignia i.estado i.get_estado_display %}</td></tr>
+  {% empty %}<tr><td class="vacio">Sin incidencias.</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

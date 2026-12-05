@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Registro de auditoría</h1><div class="sub">Accesos, cambios en datos maestros, cierres de incidencias, consultas de datos personales y exportaciones</div></div></div>
+<form class="filtros card" method="get">
+  <div><label>Usuario</label><input class="in" name="usuario" value="{{ f.usuario }}"></div>
+  <div><label>Acción</label><select class="in" name="accion"><option value="">Todas</option>{% for k, v in acciones %}<option value="{{ k }}" {% if f.accion == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label>Entidad</label><input class="in" name="entidad" value="{{ f.entidad }}" placeholder="cliente, trabajador…"></div>
+  <div><label>Desde</label><input class="in" type="date" name="desde" value="{{ f.desde }}"></div><div><label>Hasta</label><input class="in" type="date" name="hasta" value="{{ f.hasta }}"></div>
+  <div><button class="btn sec">Filtrar</button></div></form>
+<div class="card"><div class="tabla"><table><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Descripción</th><th class="ocultar-movil">Cambios (antes → después)</th><th class="ocultar-movil">IP</th></tr>
+{% for r in pagina %}<tr><td style="white-space:nowrap">{{ r.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ r.usuario_texto }}</td><td>{{ r.get_accion_display }}</td><td>{{ r.descripcion }}</td>
+<td class="ocultar-movil" style="font-size:.78rem">{% for campo, v in r.cambios.items %}<div><b>{{ campo }}</b>: {{ v.antes|default:"∅" }} → {{ v.despues|default:"∅" }}</div>{% endfor %}</td><td class="ocultar-movil">{{ r.ip|default:"" }}</td></tr>
+{% empty %}<tr><td colspan="6" class="vacio">Sin registros.</td></tr>{% endfor %}</table></div>{% include "_paginacion.html" %}</div>
+{% endblock %}

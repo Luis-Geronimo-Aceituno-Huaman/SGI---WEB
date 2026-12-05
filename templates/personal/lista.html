@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Personal{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Personal</h1><div class="sub">Fichas del personal; los datos personales solo son visibles para Recursos Humanos</div></div>
+  <div class="acciones">{% if puede_editar %}<a class="btn" href="{% url 'personal:nuevo' %}">+ Nuevo trabajador</a>{% endif %}</div></div>
+<form class="filtros card" method="get">
+  <div><label>Buscar</label><input class="in" name="q" value="{{ q }}" placeholder="Nombre, código o cargo"></div>
+  <div><label>Estado</label><select class="in" name="estado"><option value="">Todos</option><option value="activo" {% if estado == 'activo' %}selected{% endif %}>Activos</option><option value="cesado" {% if estado == 'cesado' %}selected{% endif %}>Cesados</option></select></div>
+  <div><button class="btn sec">Filtrar</button></div></form>
+<div class="card"><div class="tabla"><table>
+<tr><th>Código</th><th>Apellidos y nombres</th><th>Cargo</th><th class="ocultar-movil">Ingreso</th><th>Estado</th></tr>
+{% for t in pagina %}<tr><td>{{ t.codigo }}</td><td><a href="{% url 'personal:detalle' t.pk %}">{{ t }}</a></td><td>{{ t.cargo }}</td>
+<td class="ocultar-movil">{{ t.fecha_ingreso|date:"d/m/Y"|default:"—" }}</td><td>{% insignia t.estado t.get_estado_display %}</td></tr>
+{% empty %}<tr><td colspan="5" class="vacio">No hay trabajadores que coincidan.</td></tr>{% endfor %}</table></div>{% include "_paginacion.html" %}</div>
+{% endblock %}

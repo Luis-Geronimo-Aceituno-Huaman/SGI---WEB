@@ -1,0 +1,14 @@
+{% load static %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar · SGI</title><link rel="stylesheet" href="{% static 'css/sgi.css' %}"></head>
+<body><div class="login-fondo"><div class="login-caja">
+  <div class="marca">SGI · Gestión integrada</div>
+  <div class="sub" style="margin-bottom:18px">INTEGRAL SERVICES by G&amp;R</div>
+  {% if messages %}<ul class="mensajes">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% if form.non_field_errors %}<div class="mensajes"><li class="error" style="list-style:none">{{ form.non_field_errors.0 }}</li></div>{% endif %}
+  <form method="post">{% csrf_token %}
+    {% for campo in form %}{% include "_campo.html" %}{% endfor %}
+    <button class="btn bloque" type="submit">Ingresar</button>
+  </form>
+  <p class="sub" style="font-size:.76rem;margin-top:14px">Acceso según rol · la cuenta se bloquea tras 5 intentos fallidos · la sesión expira tras 30 minutos de inactividad.</p>
+</div></div></body></html>

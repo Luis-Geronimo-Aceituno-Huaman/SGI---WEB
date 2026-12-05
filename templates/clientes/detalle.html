@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}{{ c }}{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>{{ c.razon_social }}</h1><div class="sub">RUC {{ c.ruc }} · {% insignia c.estado c.get_estado_display %}</div></div>
+  <div class="acciones">{% if puede_editar %}<a class="btn sec" href="{% url 'clientes:editar' c.pk %}">Editar</a><a class="btn sec" href="{% url 'clientes:contrato_nuevo' %}?cliente={{ c.pk }}">+ Contrato</a>{% endif %}
+  {% if puede_incidencia %}<a class="btn" href="{% url 'incidencias:nueva' %}?cliente={{ c.pk }}">+ Incidencia</a>{% endif %}</div></div>
+<div class="grid g2">
+  <div class="card"><h2>Ficha</h2><dl class="dl">
+    <dt>Rubro</dt><dd>{{ c.rubro|default:"—" }}</dd><dt>Dirección</dt><dd>{{ c.direccion|default:"—" }} {{ c.distrito }}</dd>
+    <dt>Teléfono</dt><dd>{{ c.telefono|default:"—" }}</dd><dt>Correo</dt><dd>{{ c.email|default:"—" }}</dd><dt>Notas</dt><dd>{{ c.notas|default:"—"|linebreaksbr }}</dd></dl></div>
+  <div class="card"><h2>Contactos</h2>
+    <table>{% for k in contactos %}<tr><td><b>{{ k.nombre }}</b><br><span class="sub">{{ k.cargo }}</span></td><td>{{ k.telefono }}<br>{{ k.email }}</td>
+    <td>{% if puede_editar %}<form method="post" action="{% url 'clientes:contacto_eliminar' k.pk %}" data-confirmar="¿Eliminar este contacto?">{% csrf_token %}<button class="btn mini sec">Quitar</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td class="vacio">Sin contactos registrados.</td></tr>{% endfor %}</table>
+    {% if puede_editar %}<form method="post" action="{% url 'clientes:contacto_agregar' c.pk %}" style="margin-top:10px">{% csrf_token %}
+      <div class="form-grid">{% for campo in contacto_form %}{% include "_campo.html" %}{% endfor %}</div><button class="btn mini">Agregar contacto</button></form>{% endif %}
+  </div>
+</div>
+{% if contratos is not None %}<div class="card"><h2>Contratos</h2><div class="tabla"><table>
+<tr><th>Código</th><th>Objeto</th><th>Inicio</th><th>Fin</th><th class="num">Monto mensual</th><th>Situación</th></tr>
+{% for k in contratos %}<tr><td>{% if puede_editar %}<a href="{% url 'clientes:contrato_editar' k.pk %}">{{ k.codigo }}</a>{% else %}{{ k.codigo }}{% endif %}</td><td>{{ k.descripcion }}</td>
+<td>{{ k.fecha_inicio|date:"d/m/Y" }}</td><td>{{ k.fecha_fin|date:"d/m/Y" }}</td><td class="num">{{ k.monto_mensual|soles }}</td><td>{% insignia k.situacion %}</td></tr>
+{% empty %}<tr><td colspan="6" class="vacio">Sin contratos.</td></tr>{% endfor %}</table></div></div>{% endif %}
+<div class="grid g2">
+  <div class="card"><h2>Servicios recientes</h2><table>{% for s in servicios %}<tr><td><a href="{% url 'servicios:detalle' s.pk %}">{{ s.codigo }}</a></td><td>{{ s.fecha|date:"d/m/Y" }}</td><td>{{ s.get_tipo_display }}</td><td>{% insignia s.estado s.get_estado_display %}</td></tr>
+  {% empty %}<tr><td class="vacio">Sin servicios.</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>Incidencias recientes</h2><table>{% for i in incidencias %}<tr><td><a href="{% url 'incidencias:detalle' i.pk %}">{{ i.codigo }}</a></td><td>{{ i.registrada_en|date:"d/m/Y" }}</td><td>{{ i.get_tipo_display }}</td><td>{% insignia i.estado i.get_estado_display %}</td></tr>
+  {% empty %}<tr><td class="vacio">Sin incidencias.</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

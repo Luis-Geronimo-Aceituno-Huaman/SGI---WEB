@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}{{ inc.codigo }}{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>{{ inc.codigo }} · {{ inc.cliente }}</h1>
+  <div class="sub">{{ inc.get_tipo_display }} · {% insignia inc.prioridad inc.get_prioridad_display %} · {% insignia inc.estado inc.get_estado_display %}{% if inc.nivel_alerta %} · {% insignia inc.nivel_alerta inc.nivel_alerta|capfirst %}{% endif %}</div></div></div>
+<div class="grid g2">
+  <div class="card"><h2>Detalle</h2><dl class="dl">
+    <dt>Descripción</dt><dd>{{ inc.descripcion|linebreaksbr }}</dd>
+    <dt>Servicio</dt><dd>{% if inc.servicio %}<a href="{% url 'servicios:detalle' inc.servicio_id %}">{{ inc.servicio.codigo }}</a>{% else %}—{% endif %}</dd>
+    <dt>Registrada</dt><dd>{{ inc.registrada_en|date:"d/m/Y H:i" }} por {{ inc.registrada_por.username|default:"—" }}</dd>
+    <dt>Responsable</dt><dd>{{ inc.responsable|nombre:"Sin asignar" }}</dd>
+    <dt>Inicio de la atención</dt><dd>{{ inc.atencion_iniciada_en|date:"d/m/Y H:i"|default:"—" }}</dd>
+    <dt>Solución</dt><dd>{{ inc.solucion|default:"—"|linebreaksbr }}</dd>
+    <dt>Cierre</dt><dd>{% if inc.cerrada_en %}{{ inc.cerrada_en|date:"d/m/Y H:i" }} por {{ inc.cerrada_por.username }} · <b>{{ inc.tiempo_cierre_horas|horas }}</b> {% if inc.cerrada_en_meta %}{% insignia "completado" "En meta" %}{% else %}{% insignia "alta" "Fuera de meta" %}{% endif %}{% else %}Abierta hace {{ inc.horas_abierta|horas }}{% endif %}</dd>
+  </dl></div>
+  <div class="card"><h2>Acciones</h2>
+    {% if inc.estado == "cerrada" %}<div class="vacio">La incidencia está cerrada.</div>{% endif %}
+    {% if gestiona and inc.abierta and inc.estado != "atendida" %}<form method="post" action="{% url 'incidencias:asignar' inc.pk %}" class="filtros">{% csrf_token %}
+      <div style="flex:1">{{ asignar_form.responsable.label_tag }}{{ asignar_form.responsable }}</div><div><button class="btn sec">Asignar</button></div></form>{% endif %}
+    {% if puede_atender and inc.estado in "registrada,asignada" %}<form method="post" action="{% url 'incidencias:iniciar' inc.pk %}" style="margin-bottom:10px">{% csrf_token %}<button class="btn">Iniciar atención</button></form>{% endif %}
+    {% if puede_atender and inc.estado in "registrada,asignada,en_atencion" %}<form method="post" action="{% url 'incidencias:atender' inc.pk %}" style="margin-bottom:10px">{% csrf_token %}
+      {% include "_campo.html" with campo=atender_form.solucion %}<button class="btn ok">Marcar como atendida</button></form>{% endif %}
+    {% if gestiona and inc.estado == "atendida" %}<div class="aviso">La atención terminó. Valide el cierre: el sistema calculará el tiempo de cierre.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><form method="post" action="{% url 'incidencias:cerrar' inc.pk %}">{% csrf_token %}<button class="btn ok">Validar cierre</button></form>
+      <form method="post" action="{% url 'incidencias:reabrir' inc.pk %}" style="display:flex;gap:6px">{% csrf_token %}<input class="in" name="motivo" placeholder="Motivo de la observación"><button class="btn sec">Observar</button></form></div>{% endif %}
+    {% if puede_atender and inc.abierta %}<form method="post" action="{% url 'incidencias:seguimiento' inc.pk %}" style="margin-top:12px">{% csrf_token %}
+      {% include "_campo.html" with campo=seg_form.accion %}<button class="btn mini sec">Registrar seguimiento</button></form>{% endif %}
+  </div>
+</div>
+<div class="card"><h2>Seguimiento</h2><div class="linea">
+  <div class="ev">{{ inc.registrada_en|date:"d/m/Y H:i" }} · Registro de la incidencia</div>
+  {% if inc.alertada_en %}<div class="ev">{{ inc.alertada_en|date:"d/m/Y H:i" }} · {% insignia "alerta" "Alerta de 24 h enviada al jefe de operaciones" %}</div>{% endif %}
+  {% if inc.escalada_en %}<div class="ev">{{ inc.escalada_en|date:"d/m/Y H:i" }} · {% insignia "escalada" "Escalada a Gerencia (40 h)" %}</div>{% endif %}
+  {% for s in seguimientos %}<div class="ev">{{ s.fecha|date:"d/m/Y H:i" }} · <b>{{ s.usuario.username|default:"sistema" }}</b>: {{ s.accion }}</div>{% endfor %}
+</div></div>
+{% endblock %}

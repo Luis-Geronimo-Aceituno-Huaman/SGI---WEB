@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block titulo %}Supervisión {{ s.codigo }}{% endblock %}
+{% block contenido %}
+<div style="max-width:520px;margin:0 auto">
+<div class="cab"><div><h1>Supervisión en campo</h1><div class="sub">{{ s.codigo }} · {{ s.cliente }} · {{ s.lugar }}<br>{{ s.fecha|date:"d/m/Y" }} · {{ s.hora_inicio|time:"H:i" }}–{{ s.hora_fin|time:"H:i" }}</div></div></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="errores">{{ form.non_field_errors }}</div>{% endif %}
+  <h2>Lista de verificación</h2>
+  {% include "_campo.html" with campo=form.asistencia_completa %}{% include "_campo.html" with campo=form.epp_correcto %}
+  {% include "_campo.html" with campo=form.protocolo_cumplido %}{% include "_campo.html" with campo=form.insumos_completos %}
+  {% include "_campo.html" with campo=form.calificacion %}{% include "_campo.html" with campo=form.observacion %}
+  {% include "_campo.html" with campo=form.foto %}
+  <h2 style="margin-top:8px">¿Hubo un problema?</h2>
+  {% include "_campo.html" with campo=form.crear_incidencia %}{% include "_campo.html" with campo=form.tipo_incidencia %}
+  <button class="btn bloque" type="submit">Guardar supervisión</button>
+  <a class="btn sec bloque" style="margin-top:8px" href="{% url 'servicios:detalle' s.pk %}">Cancelar</a>
+</form></div>
+{% endblock %}

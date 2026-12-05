@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block titulo %}Usuario{% endblock %}
+{% block contenido %}
+<div class="cab"><h1>{% if obj %}Editar usuario {{ obj.username }}{% else %}Nuevo usuario{% endif %}</h1></div>
+<div class="card" style="max-width:760px"><form method="post">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="errores">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="form-grid">{% for campo in form %}{% include "_campo.html" %}{% endfor %}</div>
+  <div style="display:flex;gap:8px"><button class="btn">Guardar</button><a class="btn sec" href="{% url 'seguridad:usuarios' %}">Cancelar</a></div></form></div>
+{% endblock %}

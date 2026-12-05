@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Notificaciones{% endblock %}
+{% block contenido %}
+<div class="cab"><h1>Notificaciones</h1><div class="acciones"><form method="post" action="{% url 'core:notificaciones_leidas' %}">{% csrf_token %}<button class="btn sec">Marcar todas como leídas</button></form></div></div>
+<div class="card"><div class="tabla"><table><tr><th>Fecha</th><th>Nivel</th><th>Mensaje</th></tr>
+{% for n in notificaciones %}<tr style="{% if not n.leida %}font-weight:600{% endif %}"><td>{{ n.creada|date:"d/m/Y H:i" }}</td><td>{% insignia n.nivel n.get_nivel_display %}</td>
+<td><a href="{% url 'core:notificacion_abrir' n.pk %}">{{ n.mensaje }}</a></td></tr>
+{% empty %}<tr><td colspan="3" class="vacio">No tiene notificaciones.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

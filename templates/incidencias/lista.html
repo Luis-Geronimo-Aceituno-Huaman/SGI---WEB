@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load sgi %}{% block titulo %}Incidencias{% endblock %}
+{% block contenido %}
+<div class="cab"><div><h1>Incidencias</h1><div class="sub">Alerta a las 24 h sin atención y escalamiento a las 40 h · meta: cierre en ≤ 48 h</div></div>
+  <div class="acciones">{% if puede_registrar %}<a class="btn" href="{% url 'incidencias:nueva' %}">+ Registrar incidencia</a>{% endif %}</div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+  <a class="btn mini {% if f.vista != 'abiertas' %}sec{% endif %}" href="?vista=abiertas">Abiertas</a>
+  <a class="btn mini {% if f.vista != 'alerta' %}sec{% endif %}" href="?vista=alerta">En alerta</a>
+  <a class="btn mini {% if f.vista != 'todas' %}sec{% endif %}" href="?vista=todas">Todas</a></div>
+<form class="filtros card" method="get"><input type="hidden" name="vista" value="{{ f.vista }}">
+  <div><label>Estado</label><select class="in" name="estado"><option value="">Todos</option>{% for k, v in estados %}<option value="{{ k }}" {% if f.estado == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label>Prioridad</label><select class="in" name="prioridad"><option value="">Todas</option>{% for k, v in prioridades %}<option value="{{ k }}" {% if f.prioridad == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label>Cliente</label><select class="in" name="cliente"><option value="">Todos</option>{% for c in clientes %}<option value="{{ c.pk }}" {% if f.cliente == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div><label>Buscar</label><input class="in" name="q" value="{{ f.q }}"></div><div><button class="btn sec">Filtrar</button></div></form>
+<div class="card"><div class="tabla"><table>
+<tr><th>Código</th><th>Cliente</th><th class="ocultar-movil">Tipo</th><th>Prioridad</th><th class="ocultar-movil">Responsable</th><th class="num">Tiempo</th><th>Estado</th></tr>
+{% for i in pagina %}<tr><td><a href="{% url 'incidencias:detalle' i.pk %}">{{ i.codigo }}</a>{% if i.nivel_alerta %} {% insignia i.nivel_alerta i.nivel_alerta|capfirst %}{% endif %}</td>
+<td>{{ i.cliente }}</td><td class="ocultar-movil">{{ i.get_tipo_display }}</td><td>{% insignia i.prioridad i.get_prioridad_display %}</td>
+<td class="ocultar-movil">{{ i.responsable|nombre:"Sin asignar" }}</td>
+<td class="num">{% if i.tiempo_cierre_horas is not None %}{{ i.tiempo_cierre_horas|horas }}{% else %}{{ i.horas_abierta|horas }}{% endif %}</td><td>{% insignia i.estado i.get_estado_display %}</td></tr>
+{% empty %}<tr><td colspan="7" class="vacio">No hay incidencias con estos filtros.</td></tr>{% endfor %}</table></div>{% include "_paginacion.html" %}</div>
+{% endblock %}
